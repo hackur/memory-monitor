@@ -10,7 +10,8 @@
 
 #import <Foundation/Foundation.h>
 #import <AppKit/AppKit.h>
-#import <Darwin/Darwin.h>
+#include <sys/types.h>
+#include <sys/sysctl.h>
 #import <mach/mach.h>
 #import <mach/mach_host.h>
 #import <mach/vm_types.h>

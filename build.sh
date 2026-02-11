@@ -6,29 +6,34 @@ set -e
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="$PROJECT_DIR/build"
 APP_NAME="MemoryMonitor"
+APP_BUNDLE="$BUILD_DIR/$APP_NAME.app"
 
 echo "🔨 Building Memory Monitor..."
 echo "Project directory: $PROJECT_DIR"
 echo ""
 
-# Create build directory
+# Clean and create build directory
+rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR"
 
-# Compile Swift files
-echo "📦 Compiling Swift sources..."
-
-# Get all Swift files
-SWIFT_FILES=$(find "$PROJECT_DIR" -maxdepth 1 -name "*.swift" | tr '\n' ' ')
+# Get all Swift files (exclude Package.swift)
+SWIFT_FILES=$(find "$PROJECT_DIR" -maxdepth 1 -name "*.swift" ! -name "Package.swift" | tr '\n' ' ')
 
 if [ -z "$SWIFT_FILES" ]; then
     echo "❌ No Swift files found!"
     exit 1
 fi
 
-# Use swiftc to compile
+echo "📦 Compiling Swift sources..."
+echo "Files: $SWIFT_FILES"
+
+# Detect architecture
+ARCH=$(uname -m)
+echo "Architecture: $ARCH"
+
+# Compile
 swiftc \
-    -target arm64-apple-macosx12.0 \
-    -target x86_64-apple-macosx12.0 \
+    -target ${ARCH}-apple-macosx12.0 \
     -parse-as-library \
     -import-objc-header "$PROJECT_DIR/BridgingHeader.h" \
     -O \
@@ -38,9 +43,26 @@ swiftc \
     -framework AppKit \
     -framework Combine
 
+echo "✅ Compilation successful!"
+echo ""
+
+# Create .app bundle
+echo "📦 Creating app bundle..."
+mkdir -p "$APP_BUNDLE/Contents/MacOS"
+mkdir -p "$APP_BUNDLE/Contents/Resources"
+
+# Move binary
+mv "$BUILD_DIR/$APP_NAME" "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
+
+# Copy Info.plist
+cp "$PROJECT_DIR/Info.plist" "$APP_BUNDLE/Contents/"
+
+# Create PkgInfo
+echo -n "APPL????" > "$APP_BUNDLE/Contents/PkgInfo"
+
 echo ""
 echo "✅ Build successful!"
-echo "📍 Output: $BUILD_DIR/$APP_NAME"
+echo "📍 Output: $APP_BUNDLE"
 echo ""
-echo "To run the app:"
-echo "  open $BUILD_DIR/$APP_NAME"
+echo "To run:"
+echo "  open $APP_BUNDLE"

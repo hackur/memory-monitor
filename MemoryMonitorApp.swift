@@ -56,7 +56,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         
         // Hide the main window
         NSApplication.shared.windows.forEach { window in
-            if window.isVisible && !window.isSheet && !window.isModal {
+            if window.isVisible && !window.isSheet {
                 window.orderOut(nil)
             }
         }
